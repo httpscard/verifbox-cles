@@ -384,13 +384,13 @@ BUNDLE_FORMAT = "verifbox-dossier-1"
 GITHUB_URL = "https://github.com/httpscard/verifbox-cles"
 
 
-def bundle_readme(r, en):
-    """README.txt (en) / LISEZ-MOI.txt (fr) of a proof folder; same text as the web verifier's (js/dossier.js)."""
+def bundle_readme(r, lang):
+    """README.txt (en) / LISEZ-MOI.txt (fr) / LEEME.txt (es) of a proof folder; same text as the web verifier's (js/dossier.js)."""
     f, a = r["fingerprint"], r["attestation_digest"]
-    orig = ("original/" + r["original_file_name"]) if r["original_file_included"] else ("ORIGINAL_FILE" if en else "FICHIER_ORIGINAL")
-    L = BUNDLE_TEXT["en" if en else "fr"]
+    orig = ("original/" + r["original_file_name"]) if r["original_file_included"] else {"en": "ORIGINAL_FILE", "fr": "FICHIER_ORIGINAL", "es": "ARCHIVO_ORIGINAL"}[lang]
+    L = BUNDLE_TEXT[lang]
     intro = L["intro"].format(id=r["proof_id"], t=r["signed_time"], f=f)
-    hl = OFFLINE_PAGE_TEXT["en" if en else "fr"]
+    hl = OFFLINE_PAGE_TEXT[lang]
     out = [L["t"], "=" * len(L["t"]), "", intro, "", hl[0], "-" * len(hl[0]), *hl[1:], "", L["files"], "-" * len(L["files"])]
     out += [f"  {n:<28} {d}" for n, d in r["contents"]]
     out += ["", L["steps"], "-" * len(L["steps"]),
@@ -405,14 +405,15 @@ def bundle_readme(r, en):
                            f"   openssl ts -verify -in iic-tsa-token.tsr -digest {f} -CAfile iic-tsa-root.pem", ""]
     out += [f"5. {L['s5']}", "   ots verify -f verifbox-keys.json verifbox-keys.json.ots", f"   {GITHUB_URL}", "",
             L["trust"], "-" * len(L["trust"]), f"- {L['t1']}", f"- {L['t2']}", f"- {L['t3']}", f"- {L['t4']}", "",
-            f"{L['spec']}: https://verifbox.com/specification", ""]
+            f"{L['spec']}: https://verifbox.com/specification" + (" (en inglés)" if lang == "es" else ""), ""]
     return "\n".join(out)
 
 
 # Offline verification page: SHA-256 of the published version (update after each regeneration, see outils/construire_hors_ligne.py).
 OFFLINE_PAGE_SHA256 = "876bc3a95a224f8641abd340d1cc40ab9584c2d73c4f8173717fe553ba58a867"
 OFFLINE_PAGE_TEXT = {"en": ["Without technical skills", "This folder contains no program and no script (apart from your own file in original/, if you chose to include it).", "To check the proof by double-click, download the offline verification page from the public repository or from its archive:", "  https://github.com/httpscard/verifbox-cles/blob/main/verifbox-verify-offline.html", "  https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/httpscard/verifbox-cles", "Check its SHA-256 (version published when this folder was made):", "  876bc3a95a224f8641abd340d1cc40ab9584c2d73c4f8173717fe553ba58a867", "then open it in any browser (it works offline and makes no network request) and drop proof.verifbox.json and the original file onto it.", "It checks both signatures, the signing key and the file. It cannot confirm the Bitcoin anchors offline: see steps 2 and 3 below.", "If the repository now holds a newer version (for example after a key rotation), earlier versions remain in its history and in the Software Heritage archive."],
-                     "fr": ["Sans compétence technique", "Ce dossier ne contient aucun programme ni script (hormis votre propre fichier dans original/, si vous avez choisi de l'inclure).", "Pour vérifier la preuve d'un double-clic, téléchargez la page de vérification hors ligne depuis le dépôt public ou son archive :", "  https://github.com/httpscard/verifbox-cles/blob/main/verifbox-verify-offline.html", "  https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/httpscard/verifbox-cles", "Contrôlez son empreinte SHA-256 (version publiée à la création de ce dossier) :", "  876bc3a95a224f8641abd340d1cc40ab9584c2d73c4f8173717fe553ba58a867", "puis ouvrez-la dans n'importe quel navigateur (elle fonctionne sans connexion et ne fait aucune requête réseau) et déposez-y proof.verifbox.json et le fichier d'origine.", "Elle vérifie les deux signatures, la clé de signature et le fichier. Elle ne peut pas confirmer les ancrages Bitcoin hors ligne : voir les étapes 2 et 3 ci-dessous.", "Si le dépôt contient aujourd'hui une version plus récente (par exemple après une rotation de clé), les versions antérieures restent dans son historique et dans l'archive Software Heritage."]}
+                     "fr": ["Sans compétence technique", "Ce dossier ne contient aucun programme ni script (hormis votre propre fichier dans original/, si vous avez choisi de l'inclure).", "Pour vérifier la preuve d'un double-clic, téléchargez la page de vérification hors ligne depuis le dépôt public ou son archive :", "  https://github.com/httpscard/verifbox-cles/blob/main/verifbox-verify-offline.html", "  https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/httpscard/verifbox-cles", "Contrôlez son empreinte SHA-256 (version publiée à la création de ce dossier) :", "  876bc3a95a224f8641abd340d1cc40ab9584c2d73c4f8173717fe553ba58a867", "puis ouvrez-la dans n'importe quel navigateur (elle fonctionne sans connexion et ne fait aucune requête réseau) et déposez-y proof.verifbox.json et le fichier d'origine.", "Elle vérifie les deux signatures, la clé de signature et le fichier. Elle ne peut pas confirmer les ancrages Bitcoin hors ligne : voir les étapes 2 et 3 ci-dessous.", "Si le dépôt contient aujourd'hui une version plus récente (par exemple après une rotation de clé), les versions antérieures restent dans son historique et dans l'archive Software Heritage."],
+                     "es": ["Sin conocimientos técnicos", "Esta carpeta no contiene ningún programa ni script (salvo su propio archivo en original/, si decidió incluirlo).", "Para verificar la prueba con un doble clic, descargue la página de verificación sin conexión desde el repositorio público o desde su archivo:", "  https://github.com/httpscard/verifbox-cles/blob/main/verifbox-verify-offline.html", "  https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/httpscard/verifbox-cles", "Compruebe su SHA-256 (versión publicada cuando se creó esta carpeta):", "  876bc3a95a224f8641abd340d1cc40ab9584c2d73c4f8173717fe553ba58a867", "y ábrala en cualquier navegador (funciona sin conexión y no hace ninguna solicitud de red); suelte en ella proof.verifbox.json y el archivo original.", "Comprueba las dos firmas, la clave de firma y el archivo. No puede confirmar los anclajes Bitcoin sin conexión: vea los pasos 2 y 3 más abajo.", "Si el repositorio contiene ahora una versión más reciente (por ejemplo, tras una rotación de claves), las versiones anteriores siguen en su historial y en el archivo de Software Heritage."]}
 
 BUNDLE_TEXT = {
  "en": dict(t="VerifBox proof folder", files="Contents", steps="How to check it yourself", trust="Where trust comes from", spec="Format specification",
@@ -439,6 +440,18 @@ BUNDLE_TEXT = {
    t2="IIC TSA est exploité par HTTPS CARD - Internet Identity Card Limited, la société qui publie VerifBox : ce n'est pas un tiers indépendant. Ce n'est pas un service de confiance qualifié (règlement (UE) n° 910/2014). Son jeton est vérifié avec la racine IIC TSA Root R1, SHA-256 8652e3d13e725f7c757cfa053d641360aca443cf6c09d7d6ddd44bea851ed3b9 (publiée sur tsa.internetidentitycard.com et dans la Practice Statement).",
    t3="Comparez le SHA-256 de verifbox-keys.json avec l'enregistrement DNS TXT _verifbox.internetidentitycard.com (DNSSEC) et avec GitHub.",
    t4="verification-report.txt consigne ce qu'un vérificateur a constaté à la création du dossier. C'est un relevé, pas une preuve : refaites les contrôles."),
+ "es": dict(t="Carpeta de prueba VerifBox", files="Contenido", steps="Cómo comprobarlo usted mismo", trust="De dónde procede la confianza", spec="Especificación del formato",
+   intro="Prueba {id}, hora firmada {t} UTC, huella del archivo (SHA-256):\n  {f}\n\nEsta carpeta permite a cualquiera examinar la prueba sin el sitio web de VerifBox. No añade ninguna firma: cada elemento que figura a continuación se prueba por sí mismo, y MANIFEST.sha256 solo comprueba que no se ha modificado ningún archivo de la carpeta.",
+   s0="Integridad de la carpeta", s1="Firmas, clave y sello de IIC TSA, sin conexión (verificador independiente, licencia MIT)",
+   s2="Anclaje Bitcoin del archivo (cliente OpenTimestamps)", s3="Anclaje Bitcoin de la atestación firmada", s4="Sello RFC 3161, solo con OpenSSL",
+   s5="Archivo de claves públicas: su propio anclaje Bitcoin y sus publicaciones independientes",
+   node1='   (verifbox_verify.py comprueba cada bloque de Bitcoin con dos exploradores públicos. "ots verify", más abajo, necesita',
+   node2="    un nodo Bitcoin local; sin nodo, añada --no-bitcoin y compare el bloque y la raíz de Merkle que muestra con cualquier explorador.)",
+   digest='   (huella = SHA-256 de "verifbox-attestation-v1\\n" + contenido canónico + "\\n" + firma Ed25519 + "\\n" + firma ML-DSA-65; vea attestation.json)',
+   t1="Los anclajes Bitcoin son los únicos elementos que no dependen del operador: muestran que el archivo y la atestación firmada existían, como muy tarde, en la fecha de su bloque.",
+   t2="IIC TSA está operado por HTTPS CARD - Internet Identity Card Limited, la empresa responsable de VerifBox: no es un tercero independiente. No es un servicio de confianza cualificado (Reglamento (UE) n.º 910/2014). Su sello se comprueba con la raíz IIC TSA Root R1, SHA-256 8652e3d13e725f7c757cfa053d641360aca443cf6c09d7d6ddd44bea851ed3b9 (publicada en tsa.internetidentitycard.com y en la Practice Statement).",
+   t3="Compare el SHA-256 de verifbox-keys.json con el registro DNS TXT _verifbox.internetidentitycard.com (DNSSEC) y con GitHub.",
+   t4="verification-report.txt registra lo que encontró un verificador cuando se creó esta carpeta. Es un registro, no una prueba: vuelva a hacer las comprobaciones."),
 }
 
 
@@ -449,10 +462,10 @@ def write_bundle(path, proof, lines, verdict, keys_raw, keys_ots, iic, include_f
     c, s = proof["contenu"], proof["signatures"]
     now = datetime.now(timezone.utc)
     files, contents = [], []
-    def add(name, data, en, fr=None):
-        files.append((name, data)); contents.append((name, en, fr or en))
+    def add(name, data, en, fr=None, es=None):
+        files.append((name, data)); contents.append((name, en, fr or en, es or en))
     dump = lambda o: json.dumps(o, ensure_ascii=False, indent=2).encode() + b"\n"
-    add("proof.verifbox.json", dump(proof), "the proof (anchors completed when possible; signed content unchanged)", "la preuve (ancrages complétés si possible ; contenu signé inchangé)")
+    add("proof.verifbox.json", dump(proof), "the proof (anchors completed when possible; signed content unchanged)", "la preuve (ancrages complétés si possible ; contenu signé inchangé)", "la prueba (anclajes completados cuando es posible; contenido firmado sin cambios)")
     msg = PROOF_PREFIX + canonical(c)
     att = {"format": c["format"], "signed_content": c,
            "signed_message": 'UTF-8 of "verifbox-preuve-v1\\n" followed by the canonical JSON of signed_content (keys sorted, no spaces)',
@@ -460,33 +473,33 @@ def write_bundle(path, proof, lines, verdict, keys_raw, keys_ots, iic, include_f
            "signatures": {"ed25519": s["ed25519"], "ml_dsa_65": s["ml_dsa_65"]},
            "algorithms": {"ed25519": "Ed25519 (RFC 8032), base64url", "ml_dsa_65": "ML-DSA-65 (FIPS 204), pure mode, empty context, base64url"},
            "key_id": c["cle"], "attestation_digest": attestation_digest(c, s)}
-    add("attestation.json", dump(att), "signed content, signed message, both signatures and algorithms", "contenu signé, message signé, les deux signatures et leurs algorithmes")
+    add("attestation.json", dump(att), "signed content, signed message, both signatures and algorithms", "contenu signé, message signé, les deux signatures et leurs algorithmes", "contenido firmado, mensaje firmado, las dos firmas y sus algoritmos")
     anc = proof.get("ancrages") or {}
     if (anc.get("bitcoin") or {}).get("ots"):
-        add("file-anchor.ots", base64.b64decode(anc["bitcoin"]["ots"]), "OpenTimestamps anchor of the file fingerprint", "ancrage OpenTimestamps de l'empreinte du fichier")
+        add("file-anchor.ots", base64.b64decode(anc["bitcoin"]["ots"]), "OpenTimestamps anchor of the file fingerprint", "ancrage OpenTimestamps de l'empreinte du fichier", "anclaje OpenTimestamps de la huella del archivo")
     if (anc.get("attestation") or {}).get("ots"):
-        add("attestation-anchor.ots", base64.b64decode(anc["attestation"]["ots"]), "OpenTimestamps anchor of the signed attestation", "ancrage OpenTimestamps de l'attestation signée")
+        add("attestation-anchor.ots", base64.b64decode(anc["attestation"]["ots"]), "OpenTimestamps anchor of the signed attestation", "ancrage OpenTimestamps de l'attestation signée", "anclaje OpenTimestamps de la atestación firmada")
     tok = (proof.get("jetons") or {}).get("iic_tsa")
     root_sha = None
     if tok and tok.get("tsr"):
-        add("iic-tsa-token.tsr", base64.b64decode(tok["tsr"]), "IIC TSA RFC 3161 time-stamp response over the file fingerprint", "réponse d'horodatage RFC 3161 d'IIC TSA sur l'empreinte du fichier")
+        add("iic-tsa-token.tsr", base64.b64decode(tok["tsr"]), "IIC TSA RFC 3161 time-stamp response over the file fingerprint", "réponse d'horodatage RFC 3161 d'IIC TSA sur l'empreinte du fichier", "respuesta de sellado de tiempo RFC 3161 de IIC TSA sobre la huella del archivo")
         if iic["root"]:
             root_sha = hashlib.sha256(iic["root"]).hexdigest()
             b64 = base64.b64encode(iic["root"]).decode()
             pem = "-----BEGIN CERTIFICATE-----\n" + "\n".join(b64[i:i + 64] for i in range(0, len(b64), 64)) + "\n-----END CERTIFICATE-----\n"
             add("iic-tsa-root.pem", pem.encode(), f"IIC TSA Root R1, SHA-256 (DER) {root_sha}")
         if iic["crl"]:
-            add("iic-tsa-root.crl", iic["crl"], "IIC TSA root CRL (DER)", "liste de révocation de la racine IIC TSA (DER)")
+            add("iic-tsa-root.crl", iic["crl"], "IIC TSA root CRL (DER)", "liste de révocation de la racine IIC TSA (DER)", "lista de revocación de la raíz de IIC TSA (DER)")
         if iic["trust"]:
-            add("iic-tsa-trust.json", iic["trust"], "IIC TSA trust file: roots, policy OID, CRL location", "fichier de confiance IIC TSA : racines, OID de politique, emplacement de la CRL")
+            add("iic-tsa-trust.json", iic["trust"], "IIC TSA trust file: roots, policy OID, CRL location", "fichier de confiance IIC TSA : racines, OID de politique, emplacement de la CRL", "archivo de confianza de IIC TSA: raíces, OID de política, ubicación de la CRL")
     kh = hashlib.sha256(keys_raw).hexdigest()
-    add("verifbox-keys.json", keys_raw, f"VerifBox public keys, SHA-256 {kh}", f"clés publiques VerifBox, SHA-256 {kh}")
+    add("verifbox-keys.json", keys_raw, f"VerifBox public keys, SHA-256 {kh}", f"clés publiques VerifBox, SHA-256 {kh}", f"claves públicas de VerifBox, SHA-256 {kh}")
     if keys_ots:
-        add("verifbox-keys.json.ots", keys_ots, "OpenTimestamps anchor of the key file", "ancrage OpenTimestamps du fichier des clés")
+        add("verifbox-keys.json.ots", keys_ots, "OpenTimestamps anchor of the key file", "ancrage OpenTimestamps du fichier des clés", "anclaje OpenTimestamps del archivo de claves")
     safe = None
     if include_file:
         safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", os.path.basename(include_file)).lstrip(".")[:120] or "file"
-        add("original/" + safe, open(include_file, "rb").read(), "the original file (included at the user’s request)", "le fichier d’origine (inclus à la demande de l’utilisateur)")
+        add("original/" + safe, open(include_file, "rb").read(), "the original file (included at the user’s request)", "le fichier d’origine (inclus à la demande de l’utilisateur)", "el archivo original (incluido a petición del usuario)")
     def blk(x, confirmed):
         # block: the one this verifier confirmed against two explorers, else the one recorded in the proof (unsigned field).
         if not (x or {}).get("ots"): return None
@@ -504,15 +517,16 @@ def write_bundle(path, proof, lines, verdict, keys_raw, keys_ots, iic, include_f
                           "serial": t["serial"] if t else tok.get("serie"), "policy": t["policy"] if t else tok.get("politique"),
                           "root_sha256": root_sha, "revocation": t["revocation"] if t else None} if tok else None),
                "verdict": verdict}
-    add("summary.json", dump(summary), "machine-readable summary: identifiers, UTC times, blocks, token", "résumé lisible par machine : identifiants, heures UTC, blocs, jeton")
+    add("summary.json", dump(summary), "machine-readable summary: identifiers, UTC times, blocks, token", "résumé lisible par machine : identifiants, heures UTC, blocs, jeton", "resumen legible por máquina: identificadores, horas UTC, bloques, sello")
     report = ["VerifBox verification report", "RECORD ONLY, NOT AN ELEMENT OF PROOF: run the checks again (README.txt).",
               f"Verifier: verifbox_verify.py, {summary['verifier']['version']}", f"Checked at: {summary['created']}",
               f"Proof: {c['identifiant']}  |  {c['horodatage']}  |  key {c['cle']}", ""] + [f"  [{st}] {tx}" for st, tx in lines] + ["", f"RESULT: {verdict}", ""]
-    add("verification-report.txt", "\n".join(report).encode(), "what this verifier found when the folder was made (record only)", "ce que ce vérificateur a constaté à la création du dossier (relevé seulement)")
-    contents += [("README.txt / LISEZ-MOI.txt", "this text, in English / in French", "ce texte, en anglais / en français"),
-                 ("MANIFEST.sha256", "SHA-256 of every other file (sha256sum format)", "SHA-256 de chaque autre fichier (format sha256sum)")]
-    files.append(("README.txt", bundle_readme({**summary, "contents": [(n, e) for n, e, _ in contents]}, True).encode()))
-    files.append(("LISEZ-MOI.txt", bundle_readme({**summary, "contents": [(n, f) for n, _, f in contents]}, False).encode()))
+    add("verification-report.txt", "\n".join(report).encode(), "what this verifier found when the folder was made (record only)", "ce que ce vérificateur a constaté à la création du dossier (relevé seulement)", "lo que encontró este verificador al crear la carpeta (solo un registro)")
+    contents += [("README.txt / LISEZ-MOI.txt / LEEME.txt", "this text, in English / in French / in Spanish", "ce texte, en anglais / en français / en espagnol", "este texto, en inglés / en francés / en español"),
+                 ("MANIFEST.sha256", "SHA-256 of every other file (sha256sum format)", "SHA-256 de chaque autre fichier (format sha256sum)", "SHA-256 de cada uno de los demás archivos (formato sha256sum)")]
+    files.append(("README.txt", bundle_readme({**summary, "contents": [(n, e) for n, e, _, _ in contents]}, "en").encode()))
+    files.append(("LISEZ-MOI.txt", bundle_readme({**summary, "contents": [(n, f) for n, _, f, _ in contents]}, "fr").encode()))
+    files.append(("LEEME.txt", bundle_readme({**summary, "contents": [(n, e) for n, _, _, e in contents]}, "es").encode()))
     files.sort()
     files.append(("MANIFEST.sha256", "".join(f"{hashlib.sha256(d).hexdigest()}  {n}\n" for n, d in files).encode()))
     top = f"verifbox-dossier-{c['identifiant'][:8]}/"
