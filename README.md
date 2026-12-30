@@ -46,7 +46,7 @@ It exists so that anyone can check the VerifBox key file **without trusting veri
 
 ## Verification architecture, end to end
 
-The complete architecture — browser, VerifBox engine, IIC TSA (time guardian, Cloud KMS key, issuance journal, nightly third-party anchoring), two-level PKI, publication points, and the checks every verifier performs — on one page. Version 1.1, state of 11 October 2026. Also as a [PDF](verifbox-architecture.pdf).
+The complete architecture — browser, VerifBox engine, IIC TSA (time guardian, Cloud KMS key, issuance journal, nightly third-party anchoring), two-level PKI, publication points, and the checks every verifier performs — on one page. Version 1.2, state of 30 December 2026. Also as a [PDF](verifbox-architecture.pdf).
 
 <p align="center"><a href="verifbox-architecture.png"><img src="verifbox-architecture.png" alt="VerifBox and IIC TSA verification architecture, end to end" width="100%"></a></p>
 
